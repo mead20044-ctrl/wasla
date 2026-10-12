@@ -1,8 +1,5 @@
 <?php
-/**
- * نموذج الواجبات (Assignment)
- * يتعامل مع جدول Assignments بقاعدة البيانات
- */
+
 
 class Assignment
 {

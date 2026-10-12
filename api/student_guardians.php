@@ -1,10 +1,5 @@
 <?php
-/**
- * API: ربط الطالب بولي الأمر
- * POST → ربط طالب موجود بولي أمر موجود (الإدارة بس)
- * GET  → عرض كل أولياء أمور طالب معين (?student_id=X)
- * الرابط: /wasla/api/student_guardians.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

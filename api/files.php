@@ -1,12 +1,5 @@
 <?php
-/**
- * API: الملفات
- * POST → رفع ملف جديد (الإدارة أو المعلمة) - يستقبل multipart/form-data
- * GET  → عرض الملفات
- *        - admin/teacher: يحتاج ?class_id=X
- *        - parent: يرجع تلقائيًا ملفات كل أبنائه
- * الرابط: /wasla/api/files.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

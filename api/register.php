@@ -1,9 +1,5 @@
 <?php
-/**
- * API: تسجيل مستخدم جديد
- * الطريقة: POST
- * الرابط: /wasla/api/register.php
- */
+
 
 // نسمح بالتواصل من أي مصدر (مهم لاحقًا لما React يتواصل معنا)
 header("Access-Control-Allow-Origin: *");

@@ -1,12 +1,5 @@
 <?php
-/**
- * API: الطلاب
- * POST → إضافة طالب جديد وربطه بولي أمر/أكثر (الإدارة بس)
- * GET  → عرض الطلاب
- *        - لو المستخدم admin/teacher: يحتاج ?class_id=X بعرض كل طلاب الفصل
- *        - لو المستخدم parent: يرجع تلقائيًا كل أبنائه
- * الرابط: /wasla/api/students.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

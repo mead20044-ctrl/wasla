@@ -1,15 +1,11 @@
 <?php
-/**
- * ملف التحقق من التوكن (JWT Middleware)
- * نستخدمه بأول أي API يحتاج المستخدم يكون مسجل دخول
- */
+
 
 require_once __DIR__ . '/../vendor/autoload.php';
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
-// نفس المفتاح السري المستخدم بملف login.php
-// لازم يكون نفس المفتاح بالضبط بالمكانين
+
 define('JWT_SECRET_KEY', 'wasla_secret_key_2026_change_this_later');
 
 /**

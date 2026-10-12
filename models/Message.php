@@ -1,8 +1,5 @@
 <?php
-/**
- * نموذج الرسائل (Message)
- * يتعامل مع جدول Messages
- */
+
 
 class Message
 {

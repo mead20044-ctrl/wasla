@@ -1,10 +1,5 @@
 <?php
-/**
- * API: المواد الدراسية
- * POST → إضافة مادة جديدة (الإدارة بس)
- * GET  → عرض كل المواد
- * الرابط: /wasla/api/subjects.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

@@ -1,8 +1,5 @@
 <?php
-/**
- * نموذج الإعلانات (Announcement)
- * يتعامل مع جدول Announcements بقاعدة البيانات
- */
+
 
 class Announcement
 {

@@ -1,8 +1,5 @@
 <?php
-/**
- * نموذج الإشعارات (Notification)
- * يتعامل مع جدول Notifications بقاعدة البيانات
- */
+
 
 class Notification
 {

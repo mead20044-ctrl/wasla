@@ -1,11 +1,5 @@
 <?php
-/**
- * API: الرسائل
- * POST → إرسال رسالة داخل محادثة
- *        Body: { "conversation_id": 1, "content": "السلام عليكم" }
- * GET  → عرض رسائل محادثة (?conversation_id=X) وتحديد رسائل الطرف الثاني كمقروءة
- * الرابط: /wasla/api/messages.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

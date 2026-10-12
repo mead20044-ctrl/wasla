@@ -1,0 +1,30 @@
+:root {
+  --navy-900: #0b1f3a;
+  --navy-700: #12305a;
+  --navy-600: #1b4079;
+  --gold: #5587c5;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #1b2433;
+  --text-muted: #667085;
+  --border: #dbe1ec;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button,
+input {
+  font-family: inherit;
+}

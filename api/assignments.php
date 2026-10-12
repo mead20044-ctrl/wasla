@@ -1,12 +1,5 @@
 <?php
-/**
- * API: الواجبات
- * POST → إضافة واجب جديد (الإدارة أو المعلمة)
- * GET  → عرض الواجبات
- *        - admin/teacher: يحتاج ?class_id=X
- *        - parent: يرجع تلقائيًا واجبات كل أبنائه
- * الرابط: /wasla/api/assignments.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

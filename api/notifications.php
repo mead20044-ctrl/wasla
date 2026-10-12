@@ -1,10 +1,5 @@
 <?php
-/**
- * API: الإشعارات
- * GET   → عرض كل إشعارات المستخدم الحالي
- * PATCH → تحديد إشعار معين كمقروء (?id=X)
- * الرابط: /wasla/api/notifications.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

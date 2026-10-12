@@ -1,10 +1,5 @@
 <?php
-/**
- * API: الفصول الدراسية
- * POST → إضافة فصل جديد (الإدارة بس)
- * GET  → عرض كل الفصول
- * الرابط: /wasla/api/classes.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

@@ -1,11 +1,5 @@
 <?php
-/**
- * API: المحادثات
- * POST → بدء محادثة جديدة بخصوص طالب معين (أي طرف يقدر يبدأ)
- *        Body: { "student_id": 2, "other_user_id": 3 }
- * GET  → عرض كل محادثات المستخدم الحالي
- * الرابط: /wasla/api/conversations.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

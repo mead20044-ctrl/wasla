@@ -1,9 +1,5 @@
 <?php
-/**
- * API: بيانات المستخدم الحالي (محمي بالتوكن)
- * الطريقة: GET
- * الرابط: /wasla/api/me.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

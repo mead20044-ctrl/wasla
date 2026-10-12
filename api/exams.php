@@ -1,12 +1,5 @@
 <?php
-/**
- * API: الاختبارات
- * POST → إضافة اختبار جديد (الإدارة أو المعلمة)
- * GET  → عرض الاختبارات
- *        - admin/teacher: يحتاج ?class_id=X
- *        - parent: يرجع تلقائيًا اختبارات كل أبنائه
- * الرابط: /wasla/api/exams.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

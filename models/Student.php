@@ -1,8 +1,5 @@
 <?php
-/**
- * نموذج الطلاب (Student)
- * يتعامل مع جدول Students وجدول الربط StudentGuardians
- */
+
 
 class Student
 {

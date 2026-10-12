@@ -1,12 +1,5 @@
 <?php
-/**
- * API: الإعلانات
- * POST → إضافة إعلان جديد (الإدارة أو المعلمة)
- * GET  → عرض الإعلانات
- *        - admin/teacher: يحتاج ?class_id=X
- *        - parent: يرجع تلقائيًا إعلانات كل أبنائه
- * الرابط: /wasla/api/announcements.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");

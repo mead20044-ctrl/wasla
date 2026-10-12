@@ -1,9 +1,5 @@
 <?php
-/**
- * API: تسجيل الدخول
- * الطريقة: POST
- * الرابط: /wasla/api/login.php
- */
+
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
