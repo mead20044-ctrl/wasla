@@ -52,3 +52,35 @@ export async function login(email, password) {
 
   return data
 }
+// طلب GET محمي بالتوكن
+export async function apiGet(path) {
+  let response
+
+  try {
+    response = await fetch(`/api/${path}`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+  } catch {
+    throw new Error('تعذر الاتصال بالخادم، حاول مرة ثانية')
+  }
+
+  // التوكن منتهي أو غير صالح: نخرج المستخدم لشاشة الدخول
+  if (response.status === 401) {
+    clearSession()
+    window.location.reload()
+    throw new Error('انتهت جلسة الدخول، سجّل دخولك من جديد')
+  }
+
+  let data = {}
+  try {
+    data = await response.json()
+  } catch {
+    // الرد مو بصيغة JSON
+  }
+
+  if (!response.ok) {
+    throw new Error(data.message || 'حدث خطأ غير متوقع، حاول مرة ثانية')
+  }
+
+  return data
+}

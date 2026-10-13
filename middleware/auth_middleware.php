@@ -14,26 +14,20 @@ define('JWT_SECRET_KEY', 'wasla_secret_key_2026_change_this_later');
  */
 function verifyToken()
 {
-    // التوكن يُرسل عادة بهيدر اسمه Authorization بالشكل: Bearer xxxxxxx
-    $headers = getallheaders();
+    $headers = array_change_key_case(getallheaders(), CASE_LOWER);
 
-    if (!isset($headers['Authorization'])) {
+    if (!isset($headers['authorization'])) {
         http_response_code(401);
         echo json_encode(["message" => "لم يتم إرسال التوكن، الرجاء تسجيل الدخول"]);
         exit();
     }
 
-    // نفصل كلمة "Bearer" عن التوكن نفسه
-    $auth_header = $headers['Authorization'];
+    $auth_header = $headers['authorization'];
     $token = str_replace('Bearer ', '', $auth_header);
 
     try {
-        // نفك تشفير التوكن ونتأكد إنه صحيح وما انتهت صلاحيته
         $decoded = JWT::decode($token, new Key(JWT_SECRET_KEY, 'HS256'));
-
-        // نرجع بيانات المستخدم المخزنة جوه التوكن
         return $decoded->data;
-
     } catch (Exception $e) {
         http_response_code(401);
         echo json_encode(["message" => "التوكن غير صالح أو منتهي الصلاحية"]);
