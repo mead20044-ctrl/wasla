@@ -52,30 +52,34 @@ export async function login(email, password) {
 
   return data
 }
-// طلب GET محمي بالتوكن
-export async function apiGet(path) {
+
+// دالة مشتركة لكل الطلبات المحمية بالتوكن
+async function request(path, options = {}) {
   let response
 
   try {
     response = await fetch(`/api/${path}`, {
-      headers: { Authorization: `Bearer ${getToken()}` },
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${getToken()}`,
+      },
     })
   } catch {
     throw new Error('تعذر الاتصال بالخادم، حاول مرة ثانية')
   }
 
-  // التوكن منتهي أو غير صالح: نخرج المستخدم لشاشة الدخول
   if (response.status === 401) {
     clearSession()
     window.location.reload()
     throw new Error('انتهت جلسة الدخول، سجّل دخولك من جديد')
   }
 
-  let data = {}
+  let data
   try {
     data = await response.json()
   } catch {
-    // الرد مو بصيغة JSON
+    throw new Error('وصل رد غير متوقع من الخادم')
   }
 
   if (!response.ok) {
@@ -83,4 +87,18 @@ export async function apiGet(path) {
   }
 
   return data
+}
+
+// جلب بيانات
+export function apiGet(path) {
+  return request(path)
+}
+
+// إرسال بيانات
+export function apiPost(path, body) {
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 }

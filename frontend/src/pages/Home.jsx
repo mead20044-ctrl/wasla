@@ -3,7 +3,7 @@ import './Home.css'
 
 const ROLE_LABELS = {
   admin: 'الإدارة',
-  teacher: 'معلمة',
+  teacher: 'معلم',
   parent: 'ولي أمر',
 }
 
