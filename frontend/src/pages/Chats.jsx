@@ -36,9 +36,15 @@ export default function Chats({ onLogout }) {
       <AppHeader onLogout={onLogout} />
 
       <main className="chats-main">
-        <h1>المحادثات</h1>
-        <p className="chats-sub">تواصل منظم لكل طالب</p>
-
+        <div className="chats-head">
+          <div>
+            <h1>المحادثات</h1>
+            <p className="chats-sub">تواصل منظم لكل طالب</p>
+          </div>
+          <Link className="chats-new" to="/chats/new">
+            محادثة جديدة
+          </Link>
+        </div>
         {loading && <p className="chats-status">جاري التحميل...</p>}
 
         {error && (

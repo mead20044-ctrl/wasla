@@ -5,6 +5,7 @@ import Home from './pages/Home'
 import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
 import Chats from './pages/Chats'
+import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
 import { getUser, clearSession } from './api'
 
@@ -38,6 +39,10 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage user={user} onLogout={handleLogout} />} />
       <Route path="/chats" element={<Chats user={user} onLogout={handleLogout} />} />
+      <Route
+        path="/chats/new"
+        element={<NewChat user={user} onLogout={handleLogout} />}
+      />
       <Route
         path="/chats/:id"
         element={<Conversation user={user} onLogout={handleLogout} />}
