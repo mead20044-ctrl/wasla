@@ -1,4 +1,4 @@
-import Logo from '../components/Logo'
+import AppHeader from '../components/AppHeader'
 import './Home.css'
 
 const ROLE_LABELS = {
@@ -10,21 +10,13 @@ const ROLE_LABELS = {
 export default function Home({ user, onLogout }) {
   return (
     <div className="home-page">
-      <header className="home-header">
-        <div className="home-brand">
-          <Logo size={36} primary="#12305a" accent="#c9a24b" />
-          <span>وصلة</span>
-        </div>
-        <button className="home-logout" onClick={onLogout}>
-          تسجيل الخروج
-        </button>
-      </header>
+      <AppHeader onLogout={onLogout} />
 
       <main className="home-main">
         <h1>أهلًا {user.full_name}</h1>
         <p>دورك في النظام: {ROLE_LABELS[user.role] ?? user.role}</p>
         <p className="home-note">
-          هذي صفحة مؤقتة، وبنبني فيها شاشات كل دور بالخطوات الجاية.
+          هذي صفحة مؤقتة، وبنبني فيها لوحة الإدارة بالخطوات الجاية.
         </p>
       </main>
     </div>

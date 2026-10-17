@@ -1,0 +1,149 @@
+.conv-page {
+  min-height: 100vh;
+}
+
+.conv-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 20px 32px;
+}
+
+.conv-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.conv-back {
+  color: var(--navy-600, #1b4079);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.conv-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.conv-student {
+  font-size: 14px;
+  color: var(--navy-600, #1b4079);
+}
+
+.conv-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 16px;
+}
+
+.conv-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 55vh;
+  min-height: 320px;
+  padding: 18px;
+  overflow-y: auto;
+  background: var(--bg, #f5f7fb);
+}
+
+.conv-status {
+  text-align: center;
+  color: var(--text-muted, #667085);
+}
+
+.conv-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.bubble-row {
+  display: flex;
+}
+
+.bubble-row-mine {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.bubble-mine {
+  background: var(--navy-700, #12305a);
+  color: #fff;
+  border-end-end-radius: 4px;
+}
+
+.bubble-theirs {
+  background: #fff;
+  border: 1px solid var(--border, #dbe1ec);
+  border-end-start-radius: 4px;
+}
+
+.bubble-text {
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubble-time {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.conv-form {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: #fff;
+  border-top: 1px solid var(--border, #dbe1ec);
+}
+
+.conv-form input {
+  flex: 1;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.conv-form input:focus {
+  outline: none;
+  border-color: var(--navy-600, #1b4079);
+  box-shadow: 0 0 0 4px rgba(27, 64, 121, 0.12);
+}
+
+.conv-form button {
+  height: 46px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: var(--navy-700, #12305a);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.conv-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

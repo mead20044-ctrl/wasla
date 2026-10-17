@@ -17,4 +17,15 @@ export function formatDate(value) {
 export function formatTime(value) {
   if (!value) return ''
   return String(value).slice(0, 5)
+}// يحول 2026-10-17 14:55:48 إلى وقت مثل: ٢:٥٥ م
+export function formatMessageTime(value) {
+  if (!value) return ''
+
+  const date = new Date(String(value).replace(' ', 'T'))
+  if (Number.isNaN(date.getTime())) return ''
+
+  return date.toLocaleTimeString('ar-SA-u-ca-gregory', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }

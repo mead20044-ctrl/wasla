@@ -1,26 +1,50 @@
 import { useState } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import ParentHome from './pages/ParentHome'
+import TeacherHome from './pages/TeacherHome'
+import Chats from './pages/Chats'
+import Conversation from './pages/Conversation'
 import { getUser, clearSession } from './api'
+
+const HOME_BY_ROLE = {
+  parent: ParentHome,
+  teacher: TeacherHome,
+}
 
 function App() {
   const [user, setUser] = useState(getUser)
+  const navigate = useNavigate()
+
+  function handleLogin(loggedInUser) {
+    setUser(loggedInUser)
+    navigate('/', { replace: true })
+  }
 
   function handleLogout() {
     clearSession()
     setUser(null)
+    navigate('/', { replace: true })
   }
 
   if (!user) {
-    return <Login onLogin={setUser} />
+    return <Login onLogin={handleLogin} />
   }
 
-  if (user.role === 'parent') {
-    return <ParentHome user={user} onLogout={handleLogout} />
-  }
+  const HomePage = HOME_BY_ROLE[user.role] ?? Home
 
-  return <Home user={user} onLogout={handleLogout} />
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage user={user} onLogout={handleLogout} />} />
+      <Route path="/chats" element={<Chats user={user} onLogout={handleLogout} />} />
+      <Route
+        path="/chats/:id"
+        element={<Conversation user={user} onLogout={handleLogout} />}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
 }
 
 export default App
