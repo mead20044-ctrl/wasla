@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import Logo from './Logo'
+import { apiGet } from '../api'
 import './AppHeader.css'
 
 function linkClass({ isActive }) {
@@ -7,6 +9,35 @@ function linkClass({ isActive }) {
 }
 
 export default function AppHeader({ onLogout }) {
+  const [unread, setUnread] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadCount() {
+      try {
+        const data = await apiGet('notifications.php')
+        const count = (data.notifications ?? []).filter(
+          (item) => Number(item.is_read) === 0,
+        ).length
+
+        if (active) setUnread(count)
+      } catch {
+        // العداد إضافي، فلا نعرض له خطأ
+      }
+    }
+
+    loadCount()
+    const timer = setInterval(loadCount, 20000)
+    window.addEventListener('notifications-changed', loadCount)
+
+    return () => {
+      active = false
+      clearInterval(timer)
+      window.removeEventListener('notifications-changed', loadCount)
+    }
+  }, [])
+
   return (
     <header className="app-header">
       <div className="app-header-inner">
@@ -21,6 +52,10 @@ export default function AppHeader({ onLogout }) {
           </NavLink>
           <NavLink to="/chats" className={linkClass}>
             المحادثات
+          </NavLink>
+          <NavLink to="/notifications" className={linkClass}>
+            الإشعارات
+            {unread > 0 ? <span className="app-badge">{unread}</span> : null}
           </NavLink>
         </nav>
 

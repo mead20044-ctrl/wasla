@@ -84,6 +84,8 @@ if ($method === 'POST') {
 
     // لما أفتح المحادثة، رسائل الطرف الثاني تصير مقروءة
     $message->markAsRead($_GET['conversation_id'], $current_user->id);
+        $notification = new Notification($db);
+    $notification->markConversationMessagesAsRead($current_user->id, $_GET['conversation_id']);
 
     http_response_code(200);
     echo json_encode(["messages" => $messages]);

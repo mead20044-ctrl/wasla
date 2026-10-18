@@ -8,6 +8,7 @@ import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
 import { getUser, clearSession } from './api'
+import Notifications from './pages/Notifications'
 
 const HOME_BY_ROLE = {
   parent: ParentHome,
@@ -39,6 +40,10 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage user={user} onLogout={handleLogout} />} />
       <Route path="/chats" element={<Chats user={user} onLogout={handleLogout} />} />
+            <Route
+        path="/notifications"
+        element={<Notifications onLogout={handleLogout} />}
+      />
       <Route
         path="/chats/new"
         element={<NewChat user={user} onLogout={handleLogout} />}

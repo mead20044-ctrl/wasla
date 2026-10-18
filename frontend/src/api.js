@@ -102,3 +102,7 @@ export function apiPost(path, body) {
     body: JSON.stringify(body),
   })
 }
+// تحديث (تعديل حالة)
+export function apiPatch(path) {
+  return request(path, { method: 'PATCH' })
+}

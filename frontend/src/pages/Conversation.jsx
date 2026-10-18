@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
@@ -18,34 +19,45 @@ export default function Conversation({ user, onLogout }) {
   useEffect(() => {
     let active = true
 
-    async function loadMessages() {
-      try {
-        const data = await apiGet(`messages.php?conversation_id=${id}`)
-        if (active) {
-          setMessages(data.messages ?? [])
-          setError('')
-        }
-      } catch (err) {
-        if (active) setError(err.message)
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-
     async function loadInfo() {
       try {
         const data = await apiGet('conversations.php')
         const found = (data.conversations ?? []).find(
           (item) => String(item.id) === String(id),
         )
+
         if (active) setInfo(found ?? null)
       } catch {
         // معلومات الطرف الثاني إضافية، فلا نعرض لها خطأ
       }
     }
 
+    async function loadMessages() {
+      try {
+        const data = await apiGet(
+          `messages.php?conversation_id=${id}`,
+        )
+
+        if (active) {
+          setMessages(data.messages ?? [])
+          setError('')
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message)
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
     loadInfo()
-    loadMessages()
+
+    loadMessages().then(() =>
+      window.dispatchEvent(new Event('notifications-changed')),
+    )
 
     // نحدّث الرسائل كل 5 ثواني عشان تظهر الردود الجديدة
     const timer = setInterval(loadMessages, 5000)
@@ -65,7 +77,7 @@ export default function Conversation({ user, onLogout }) {
     e.preventDefault()
 
     const content = text.trim()
-    if (!content) return
+    if (!content || sending) return
 
     setSending(true)
 
@@ -74,11 +86,17 @@ export default function Conversation({ user, onLogout }) {
         conversation_id: Number(id),
         content,
       })
+
       setText('')
 
-      const data = await apiGet(`messages.php?conversation_id=${id}`)
+      const data = await apiGet(
+        `messages.php?conversation_id=${id}`,
+      )
+
       setMessages(data.messages ?? [])
       setError('')
+
+      window.dispatchEvent(new Event('notifications-changed'))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -98,15 +116,23 @@ export default function Conversation({ user, onLogout }) {
 
           {info ? (
             <div>
-              <div className="conv-name">{info.other_user_name}</div>
-              <div className="conv-student">{info.student_name}</div>
+              <div className="conv-name">
+                {info.other_user_name}
+              </div>
+              <div className="conv-student">
+                {info.student_name}
+              </div>
             </div>
           ) : null}
         </div>
 
         <div className="conv-box">
           <div className="conv-messages">
-            {loading && <p className="conv-status">جاري التحميل...</p>}
+            {loading && (
+              <p className="conv-status">
+                جاري التحميل...
+              </p>
+            )}
 
             {error && (
               <div className="conv-error" role="alert">
@@ -115,19 +141,35 @@ export default function Conversation({ user, onLogout }) {
             )}
 
             {!loading && !error && messages.length === 0 && (
-              <p className="conv-status">ابدأ المحادثة بإرسال أول رسالة.</p>
+              <p className="conv-status">
+                ابدأ المحادثة بإرسال أول رسالة.
+              </p>
             )}
 
             {messages.map((message) => {
-              const mine = Number(message.sender_id) === Number(user.id)
+              const mine =
+                Number(message.sender_id) === Number(user.id)
 
               return (
                 <div
                   key={message.id}
-                  className={mine ? 'bubble-row bubble-row-mine' : 'bubble-row'}
+                  className={
+                    mine
+                      ? 'bubble-row bubble-row-mine'
+                      : 'bubble-row'
+                  }
                 >
-                  <div className={mine ? 'bubble bubble-mine' : 'bubble bubble-theirs'}>
-                    <div className="bubble-text">{message.content}</div>
+                  <div
+                    className={
+                      mine
+                        ? 'bubble bubble-mine'
+                        : 'bubble bubble-theirs'
+                    }
+                  >
+                    <div className="bubble-text">
+                      {message.content}
+                    </div>
+
                     <div className="bubble-time">
                       {formatMessageTime(message.created_at)}
                     </div>
@@ -146,7 +188,11 @@ export default function Conversation({ user, onLogout }) {
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
-            <button type="submit" disabled={sending || !text.trim()}>
+
+            <button
+              type="submit"
+              disabled={sending || !text.trim()}
+            >
               إرسال
             </button>
           </form>
