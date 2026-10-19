@@ -1,0 +1,34 @@
+.admin-page {
+  min-height: 100vh;
+}
+
+.admin-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+.admin-main h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.admin-sub {
+  margin: 0 0 24px;
+  font-size: 15px;
+  color: var(--text-muted, #667085);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}

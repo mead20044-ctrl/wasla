@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Home from './pages/Home'
+import AdminHome from './pages/AdminHome'
 import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
 import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
-import { getUser, clearSession } from './api'
 import Notifications from './pages/Notifications'
+import { getUser, clearSession } from './api'
 
 const HOME_BY_ROLE = {
+  admin: AdminHome,
   parent: ParentHome,
   teacher: TeacherHome,
 }
@@ -40,10 +42,6 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage user={user} onLogout={handleLogout} />} />
       <Route path="/chats" element={<Chats user={user} onLogout={handleLogout} />} />
-            <Route
-        path="/notifications"
-        element={<Notifications onLogout={handleLogout} />}
-      />
       <Route
         path="/chats/new"
         element={<NewChat user={user} onLogout={handleLogout} />}
@@ -51,6 +49,10 @@ function App() {
       <Route
         path="/chats/:id"
         element={<Conversation user={user} onLogout={handleLogout} />}
+      />
+      <Route
+        path="/notifications"
+        element={<Notifications onLogout={handleLogout} />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
