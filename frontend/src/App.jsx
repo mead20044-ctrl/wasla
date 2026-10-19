@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
@@ -10,6 +11,7 @@ import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
 import Notifications from './pages/Notifications'
 import { getUser, clearSession } from './api'
+import AdminUsers from './pages/AdminUsers'
 
 const HOME_BY_ROLE = {
   admin: AdminHome,
@@ -54,6 +56,14 @@ function App() {
         path="/notifications"
         element={<Notifications onLogout={handleLogout} />}
       />
+
+      {user.role === 'admin' ? (
+        <Route
+          path="/admin/users"
+          element={<AdminUsers onLogout={handleLogout} />}
+        />
+      ) : null}
+
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

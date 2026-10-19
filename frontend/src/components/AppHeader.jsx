@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import Logo from './Logo'
-import { apiGet } from '../api'
+import { apiGet, getUser } from '../api'
 import './AppHeader.css'
 
 function linkClass({ isActive }) {
@@ -10,6 +10,7 @@ function linkClass({ isActive }) {
 
 export default function AppHeader({ onLogout }) {
   const [unread, setUnread] = useState(0)
+  const user = getUser()
 
   useEffect(() => {
     let active = true
@@ -50,6 +51,13 @@ export default function AppHeader({ onLogout }) {
           <NavLink to="/" end className={linkClass}>
             الرئيسية
           </NavLink>
+
+          {user?.role === 'admin' ? (
+            <NavLink to="/admin/users" className={linkClass}>
+              المستخدمون
+            </NavLink>
+          ) : null}
+
           <NavLink to="/chats" className={linkClass}>
             المحادثات
           </NavLink>
