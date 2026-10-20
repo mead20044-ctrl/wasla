@@ -1,0 +1,50 @@
+.linker {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, #dbe1ec);
+}
+
+.linker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.linker-row select {
+  flex: 1;
+  min-width: 140px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.linker-row button {
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--navy-700, #12305a);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.linker-row button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.linker-error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 13px;
+}

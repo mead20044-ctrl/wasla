@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * نموذج الطلاب (Student)
+ * يتعامل مع جدول Students وجدول الربط StudentGuardians
+ */
 
 class Student
 {
@@ -89,5 +92,113 @@ class Student
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * كل طلاب المدرسة مع أولياء أمورهم (للإدارة)
+     */
+    public function getAllBySchoolWithGuardians($school_id)
+    {
+        $query = "SELECT s.id, s.full_name, s.class_id, c.name AS class_name
+                  FROM " . $this->table . " s
+                  LEFT JOIN Classes c ON c.id = s.class_id
+                  WHERE s.school_id = :school_id
+                  ORDER BY s.full_name ASC";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":school_id", $school_id);
+        $stmt->execute();
+        $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $guardians_query = "SELECT sg.student_id, u.id AS parent_id, u.full_name, sg.relationship
+                            FROM StudentGuardians sg
+                            JOIN Users u ON u.id = sg.parent_id
+                            JOIN Students s ON s.id = sg.student_id
+                            WHERE s.school_id = :school_id
+                            ORDER BY u.full_name ASC";
+
+        $guardians_stmt = $this->conn->prepare($guardians_query);
+        $guardians_stmt->bindParam(":school_id", $school_id);
+        $guardians_stmt->execute();
+
+        $by_student = [];
+        foreach ($guardians_stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $by_student[$row['student_id']][] = [
+                "parent_id" => $row['parent_id'],
+                "full_name" => $row['full_name'],
+                "relationship" => $row['relationship']
+            ];
+        }
+
+        foreach ($students as &$student) {
+            $student['guardians'] = $by_student[$student['id']] ?? [];
+        }
+        unset($student);
+
+        return $students;
+    }
+
+    /**
+     * هل الفصل تابع لهذه المدرسة؟
+     */
+    public function classBelongsToSchool($class_id, $school_id)
+    {
+        $query = "SELECT id FROM Classes WHERE id = :id AND school_id = :school_id LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $class_id);
+        $stmt->bindParam(":school_id", $school_id);
+        $stmt->execute();
+
+        return (bool) $stmt->fetch();
+    }
+
+    /**
+     * هل الطالب تابع لهذه المدرسة؟
+     */
+    public function belongsToSchool($student_id, $school_id)
+    {
+        $query = "SELECT id FROM " . $this->table . " WHERE id = :id AND school_id = :school_id LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $student_id);
+        $stmt->bindParam(":school_id", $school_id);
+        $stmt->execute();
+
+        return (bool) $stmt->fetch();
+    }
+
+    /**
+     * هل هذا المستخدم موجود، ودوره ولي أمر، وبنفس المدرسة؟
+     */
+    public function isParentInSchool($parent_id, $school_id)
+    {
+        $query = "SELECT id FROM Users
+                  WHERE id = :id AND role = 'parent' AND school_id = :school_id
+                  LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $parent_id);
+        $stmt->bindParam(":school_id", $school_id);
+        $stmt->execute();
+
+        return (bool) $stmt->fetch();
+    }
+
+    /**
+     * هل ولي الأمر مربوط بالطالب أصلاً؟
+     */
+    public function isLinked($student_id, $parent_id)
+    {
+        $query = "SELECT id FROM StudentGuardians
+                  WHERE student_id = :student_id AND parent_id = :parent_id
+                  LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":student_id", $student_id);
+        $stmt->bindParam(":parent_id", $parent_id);
+        $stmt->execute();
+
+        return (bool) $stmt->fetch();
     }
 }
