@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AppHeader from '../components/AppHeader'
 import GuardianLinker from '../components/GuardianLinker'
-import { apiGet, apiPost } from '../api'
+import { apiGet, apiPost, apiDelete } from '../api'
 import './AdminStudents.css'
 
 const RELATIONSHIPS = ['أب', 'أم', 'ولي أمر آخر']
@@ -10,9 +10,9 @@ const emptyForm = {
   full_name: '',
   class_id: '',
   parent1: '',
-  relation1: 'أب',
+  relation1: '',
   parent2: '',
-  relation2: 'أم',
+  relation2: '',
 }
 
 export default function AdminStudents({ onLogout }) {
@@ -24,6 +24,7 @@ export default function AdminStudents({ onLogout }) {
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const [listError, setListError] = useState('')
   const [success, setSuccess] = useState('')
   const [reload, setReload] = useState(0)
 
@@ -71,27 +72,41 @@ export default function AdminStudents({ onLogout }) {
       return
     }
 
+    if (form.parent1 && !form.relation1) {
+      setFormError('الرجاء اختيار صلة ولي الأمر الأول')
+      return
+    }
+
+    if (form.parent2 && !form.relation2) {
+      setFormError('الرجاء اختيار صلة ولي الأمر الثاني')
+      return
+    }
+
     if (form.parent1 && form.parent1 === form.parent2) {
       setFormError('الرجاء اختيار ولي أمر مختلف لكل خانة')
       return
     }
 
-    const guardians = []
+    const chosen = []
 
     if (form.parent1) {
-      guardians.push({
+      chosen.push({
         parent_id: Number(form.parent1),
         relationship: form.relation1,
-        is_primary_contact: true,
       })
     }
 
     if (form.parent2) {
-      guardians.push({
+      chosen.push({
         parent_id: Number(form.parent2),
         relationship: form.relation2,
       })
     }
+
+    const guardians = chosen.map((item, index) => ({
+      ...item,
+      is_primary_contact: index === 0,
+    }))
 
     setSaving(true)
     setFormError('')
@@ -110,6 +125,25 @@ export default function AdminStudents({ onLogout }) {
       setFormError(err.message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleUnlink(student, guardian) {
+    const confirmed = window.confirm(
+      `إزالة ${guardian.full_name} من أولياء أمر ${student.full_name}؟`,
+    )
+
+    if (!confirmed) return
+
+    setListError('')
+
+    try {
+      await apiDelete(
+        `student_guardians.php?student_id=${student.id}&parent_id=${guardian.parent_id}`,
+      )
+      setReload((count) => count + 1)
+    } catch (err) {
+      setListError(err.message)
     }
   }
 
@@ -184,6 +218,7 @@ export default function AdminStudents({ onLogout }) {
                     value={form.relation1}
                     onChange={(e) => updateField('relation1', e.target.value)}
                   >
+                    <option value="">اختيار الصلة</option>
                     {RELATIONSHIPS.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -217,6 +252,7 @@ export default function AdminStudents({ onLogout }) {
                     value={form.relation2}
                     onChange={(e) => updateField('relation2', e.target.value)}
                   >
+                    <option value="">اختيار الصلة</option>
                     {RELATIONSHIPS.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -248,6 +284,12 @@ export default function AdminStudents({ onLogout }) {
                 الطلاب
                 <span className="students-count">{students.length}</span>
               </h2>
+
+              {listError && (
+                <div className="students-alert students-alert-error" role="alert">
+                  {listError}
+                </div>
+              )}
 
               {students.length === 0 && (
                 <p className="students-status">لا يوجد طلاب بعد.</p>
@@ -281,6 +323,14 @@ export default function AdminStudents({ onLogout }) {
                         student.guardians.map((item) => (
                           <span className="guardian-chip" key={item.parent_id}>
                             {item.full_name} · {item.relationship}
+                            <button
+                              type="button"
+                              className="chip-remove"
+                              aria-label={`إزالة ${item.full_name}`}
+                              onClick={() => handleUnlink(student, item)}
+                            >
+                              ×
+                            </button>
                           </span>
                         ))
                       )}

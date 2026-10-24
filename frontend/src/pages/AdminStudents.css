@@ -197,4 +197,26 @@
 .student-none {
   font-size: 13px;
   color: var(--text-muted, #667085);
+}.guardian-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip-remove {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted, #667085);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  background: #fef3f2;
+  color: #b42318;
 }

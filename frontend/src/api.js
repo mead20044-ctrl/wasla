@@ -105,4 +105,7 @@ export function apiPost(path, body) {
 // تحديث (تعديل حالة)
 export function apiPatch(path) {
   return request(path, { method: 'PATCH' })
+}// حذف
+export function apiDelete(path) {
+  return request(path, { method: 'DELETE' })
 }

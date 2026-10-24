@@ -1,3 +1,4 @@
+
 <?php
 /**
  * نموذج الطلاب (Student)
@@ -39,6 +40,7 @@ class Student
             $this->id = $this->conn->lastInsertId();
             return true;
         }
+
         return false;
     }
 
@@ -47,7 +49,8 @@ class Student
      */
     public function linkGuardian($student_id, $parent_id, $relationship, $is_primary_contact)
     {
-        $query = "INSERT INTO StudentGuardians (student_id, parent_id, relationship, is_primary_contact)
+        $query = "INSERT INTO StudentGuardians
+                  (student_id, parent_id, relationship, is_primary_contact)
                   VALUES (:student_id, :parent_id, :relationship, :is_primary_contact)";
 
         $stmt = $this->conn->prepare($query);
@@ -108,6 +111,7 @@ class Student
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":school_id", $school_id);
         $stmt->execute();
+
         $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $guardians_query = "SELECT sg.student_id, u.id AS parent_id, u.full_name, sg.relationship
@@ -122,6 +126,7 @@ class Student
         $guardians_stmt->execute();
 
         $by_student = [];
+
         foreach ($guardians_stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $by_student[$row['student_id']][] = [
                 "parent_id" => $row['parent_id'],
@@ -133,6 +138,7 @@ class Student
         foreach ($students as &$student) {
             $student['guardians'] = $by_student[$student['id']] ?? [];
         }
+
         unset($student);
 
         return $students;
@@ -143,7 +149,9 @@ class Student
      */
     public function classBelongsToSchool($class_id, $school_id)
     {
-        $query = "SELECT id FROM Classes WHERE id = :id AND school_id = :school_id LIMIT 1";
+        $query = "SELECT id FROM Classes
+                  WHERE id = :id AND school_id = :school_id
+                  LIMIT 1";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":id", $class_id);
@@ -158,7 +166,9 @@ class Student
      */
     public function belongsToSchool($student_id, $school_id)
     {
-        $query = "SELECT id FROM " . $this->table . " WHERE id = :id AND school_id = :school_id LIMIT 1";
+        $query = "SELECT id FROM " . $this->table . "
+                  WHERE id = :id AND school_id = :school_id
+                  LIMIT 1";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":id", $student_id);
@@ -200,5 +210,20 @@ class Student
         $stmt->execute();
 
         return (bool) $stmt->fetch();
+    }
+
+    /**
+     * إزالة ربط ولي أمر بطالب
+     */
+    public function unlinkGuardian($student_id, $parent_id)
+    {
+        $query = "DELETE FROM StudentGuardians
+                  WHERE student_id = :student_id AND parent_id = :parent_id";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":student_id", $student_id);
+        $stmt->bindParam(":parent_id", $parent_id);
+
+        return $stmt->execute();
     }
 }

@@ -6,7 +6,7 @@ const RELATIONSHIPS = ['أب', 'أم', 'ولي أمر آخر']
 
 export default function GuardianLinker({ student, parents, onLinked }) {
   const [parentId, setParentId] = useState('')
-  const [relationship, setRelationship] = useState('أم')
+  const [relationship, setRelationship] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -16,6 +16,11 @@ export default function GuardianLinker({ student, parents, onLinked }) {
   async function handleLink() {
     if (!parentId) {
       setError('الرجاء اختيار ولي الأمر')
+      return
+    }
+
+    if (!relationship) {
+      setError('الرجاء اختيار الصلة (أب أو أم أو ولي أمر آخر)')
       return
     }
 
@@ -30,6 +35,7 @@ export default function GuardianLinker({ student, parents, onLinked }) {
       })
 
       setParentId('')
+      setRelationship('')
       onLinked()
     } catch (err) {
       setError(err.message)
@@ -58,6 +64,7 @@ export default function GuardianLinker({ student, parents, onLinked }) {
           value={relationship}
           onChange={(e) => setRelationship(e.target.value)}
         >
+          <option value="">اختيار الصلة</option>
           {RELATIONSHIPS.map((item) => (
             <option key={item} value={item}>
               {item}
