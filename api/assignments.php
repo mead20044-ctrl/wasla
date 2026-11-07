@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * API: الواجبات
+ * POST → إضافة واجب جديد (الإدارة أو المعلم، والمعلم لفصوله ومواده فقط)
+ * GET  → عرض الواجبات
+ *        - admin/teacher: يحتاج ?class_id=X (والمعلم لفصوله فقط)
+ *        - parent: يرجع تلقائيًا واجبات كل أبنائه
+ * الرابط: /wasla/api/assignments.php
+ */
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
@@ -10,6 +17,7 @@ require_once '../config/database.php';
 require_once '../models/Assignment.php';
 require_once '../models/Notification.php';
 require_once '../middleware/auth_middleware.php';
+require_once '../middleware/permissions.php';
 
 $current_user = verifyToken();
 
@@ -29,6 +37,9 @@ if ($method === 'POST') {
         echo json_encode(["message" => "الرجاء تحديد الفصل والمادة وعنوان الواجب"]);
         exit();
     }
+
+    // الفصل والمادة لازم يكونون من مدرسته، والمعلم لازم يدرّسهم
+    verifyPublishAccess($db, $current_user, $data->class_id, $data->subject_id, true);
 
     $assignment->class_id = $data->class_id;
     $assignment->subject_id = $data->subject_id;
@@ -64,6 +75,8 @@ if ($method === 'POST') {
             echo json_encode(["message" => "الرجاء تحديد class_id"]);
             exit();
         }
+
+        verifyClassAccess($db, $current_user, $_GET['class_id']);
         $assignments = $assignment->getAllByClass($_GET['class_id']);
     }
 

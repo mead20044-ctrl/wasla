@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import Logo from './Logo'
@@ -65,15 +64,18 @@ export default function AppHeader({ onLogout }) {
             </NavLink>
           ) : null}
 
+          {user?.role === 'admin' ? (
+            <NavLink to="/admin/teaching" className={linkClass}>
+              التدريس
+            </NavLink>
+          ) : null}
+
           <NavLink to="/chats" className={linkClass}>
             المحادثات
           </NavLink>
-
           <NavLink to="/notifications" className={linkClass}>
             الإشعارات
-            {unread > 0 ? (
-              <span className="app-badge">{unread}</span>
-            ) : null}
+            {unread > 0 ? <span className="app-badge">{unread}</span> : null}
           </NavLink>
         </nav>
 

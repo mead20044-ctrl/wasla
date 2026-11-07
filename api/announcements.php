@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * API: الإعلانات
+ * POST → إضافة إعلان جديد (الإدارة أو المعلم، والمعلم لفصوله فقط)
+ * GET  → عرض الإعلانات
+ *        - admin/teacher: يحتاج ?class_id=X (والمعلم لفصوله فقط)
+ *        - parent: يرجع تلقائيًا إعلانات كل أبنائه
+ * الرابط: /wasla/api/announcements.php
+ */
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
@@ -10,6 +17,7 @@ require_once '../config/database.php';
 require_once '../models/Announcement.php';
 require_once '../models/Notification.php';
 require_once '../middleware/auth_middleware.php';
+require_once '../middleware/permissions.php';
 
 $current_user = verifyToken();
 
@@ -20,7 +28,6 @@ $announcement = new Announcement($db);
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'POST') {
-    // الإدارة أو المعلمة تقدر تنشر إعلان
     verifyRole($current_user, ['admin', 'teacher']);
 
     $data = json_decode(file_get_contents("php://input"));
@@ -30,6 +37,9 @@ if ($method === 'POST') {
         echo json_encode(["message" => "الرجاء تحديد الفصل وعنوان الإعلان"]);
         exit();
     }
+
+    // المادة اختيارية بالإعلان، لكن لو انحددت لازم تكون مسندة للمعلم
+    verifyPublishAccess($db, $current_user, $data->class_id, $data->subject_id ?? null, false);
 
     $announcement->class_id = $data->class_id;
     $announcement->subject_id = $data->subject_id ?? null;
@@ -66,6 +76,8 @@ if ($method === 'POST') {
             echo json_encode(["message" => "الرجاء تحديد class_id"]);
             exit();
         }
+
+        verifyClassAccess($db, $current_user, $_GET['class_id']);
         $announcements = $announcement->getAllByClass($_GET['class_id']);
     }
 

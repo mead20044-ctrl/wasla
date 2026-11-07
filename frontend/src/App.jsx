@@ -5,6 +5,7 @@ import Home from './pages/Home'
 import AdminHome from './pages/AdminHome'
 import AdminUsers from './pages/AdminUsers'
 import AdminStudents from './pages/AdminStudents'
+import AdminTeaching from './pages/AdminTeaching'
 import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
 import Chats from './pages/Chats'
@@ -66,6 +67,12 @@ function App() {
         <Route
           path="/admin/students"
           element={<AdminStudents onLogout={handleLogout} />}
+        />
+      ) : null}
+      {user.role === 'admin' ? (
+        <Route
+          path="/admin/teaching"
+          element={<AdminTeaching onLogout={handleLogout} />}
         />
       ) : null}
       <Route path="*" element={<Navigate to="/" replace />} />
