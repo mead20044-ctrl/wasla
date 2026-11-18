@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * نموذج المستخدمين (User)
+ * يتعامل مع جدول Users بقاعدة البيانات
+ */
 
 class User
 {
@@ -68,7 +71,7 @@ class User
     }
 
     /**
-     * جلب مستخدم عن طريق الـ ID
+     * جلب مستخدم عن طريق الـ ID (بدون كلمة المرور)
      */
     public function findById($id)
     {
@@ -82,5 +85,39 @@ class User
         $stmt->execute();
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * جلب نسخة كلمة المرور المشفرة (نحتاجها للتحقق قبل التغيير)
+     */
+    public function getPasswordHash($id)
+    {
+        $query = "SELECT password_hash FROM " . $this->table . "
+                  WHERE id = :id
+                  LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id);
+        $stmt->execute();
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? $row['password_hash'] : null;
+    }
+
+    /**
+     * تحديث كلمة مرور مستخدم
+     */
+    public function updatePassword($id, $password_hash)
+    {
+        $query = "UPDATE " . $this->table . "
+                  SET password_hash = :password_hash
+                  WHERE id = :id";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":password_hash", $password_hash);
+        $stmt->bindParam(":id", $id);
+
+        return $stmt->execute();
     }
 }
