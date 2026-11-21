@@ -18,6 +18,92 @@ const ROLES = {
 
 const emptyForm = { full_name: '', email: '', phone: '', password: '' }
 
+// إعادة تعيين كلمة مرور مستخدم (للإدارة)
+function ResetPassword({ user }) {
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+
+  function openBox() {
+    setDone(false)
+    setOpen(true)
+  }
+
+  function closeBox() {
+    setOpen(false)
+    setPassword('')
+    setError('')
+  }
+
+  async function handleSave() {
+    if (password.length < 8) {
+      setError('كلمة المرور يجب أن تكون 8 أحرف على الأقل')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+
+    try {
+      await apiPost('password.php', {
+        user_id: Number(user.id),
+        new_password: password,
+      })
+
+      setDone(true)
+      closeBox()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="reset-box">
+        <button type="button" className="reset-link" onClick={openBox}>
+          إعادة تعيين كلمة المرور
+        </button>
+        {done ? <span className="reset-done">تمت إعادة التعيين</span> : null}
+      </div>
+    )
+  }
+
+  return (
+    <div className="reset-box">
+      <div className="reset-row">
+        <input
+          type="text"
+          dir="ltr"
+          placeholder="كلمة مرور جديدة (8 أحرف)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button
+          type="button"
+          className="reset-save"
+          onClick={handleSave}
+          disabled={saving}
+        >
+          {saving ? '...' : 'حفظ'}
+        </button>
+        <button type="button" className="reset-cancel" onClick={closeBox}>
+          إلغاء
+        </button>
+      </div>
+
+      {error ? (
+        <div className="reset-error" role="alert">
+          {error}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 export default function AdminUsers({ onLogout }) {
   const [role, setRole] = useState('teacher')
   const [users, setUsers] = useState([])
@@ -203,18 +289,22 @@ export default function AdminUsers({ onLogout }) {
           <div className="users-list">
             {users.map((item) => (
               <div className="user-card" key={item.id}>
-                <div className="user-avatar">{item.full_name.charAt(0)}</div>
-                <div>
-                  <div className="user-name">{item.full_name}</div>
-                  <div className="user-meta">
-                    <bdi dir="ltr">{item.email}</bdi>
-                  </div>
-                  {item.phone ? (
+                <div className="user-head">
+                  <div className="user-avatar">{item.full_name.charAt(0)}</div>
+                  <div>
+                    <div className="user-name">{item.full_name}</div>
                     <div className="user-meta">
-                      <bdi dir="ltr">{item.phone}</bdi>
+                      <bdi dir="ltr">{item.email}</bdi>
                     </div>
-                  ) : null}
+                    {item.phone ? (
+                      <div className="user-meta">
+                        <bdi dir="ltr">{item.phone}</bdi>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
+
+                <ResetPassword user={item} />
               </div>
             ))}
           </div>

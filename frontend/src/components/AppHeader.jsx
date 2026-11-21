@@ -77,6 +77,9 @@ export default function AppHeader({ onLogout }) {
             الإشعارات
             {unread > 0 ? <span className="app-badge">{unread}</span> : null}
           </NavLink>
+          <NavLink to="/account" className={linkClass}>
+            حسابي
+          </NavLink>
         </nav>
 
         <button className="app-logout" onClick={onLogout}>

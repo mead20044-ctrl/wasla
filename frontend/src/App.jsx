@@ -12,6 +12,7 @@ import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
 import Notifications from './pages/Notifications'
+import Account from './pages/Account'
 import { getUser, clearSession } from './api'
 
 const HOME_BY_ROLE = {
@@ -56,6 +57,10 @@ function App() {
       <Route
         path="/notifications"
         element={<Notifications onLogout={handleLogout} />}
+      />
+      <Route
+        path="/account"
+        element={<Account user={user} onLogout={handleLogout} />}
       />
       {user.role === 'admin' ? (
         <Route

@@ -154,18 +154,22 @@
 
 .users-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
+  align-items: start;
 }
 
 .user-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--border, #dbe1ec);
   border-radius: 14px;
+}
+
+.user-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-avatar {
@@ -191,4 +195,85 @@
 .user-meta {
   font-size: 13px;
   color: var(--text-muted, #667085);
+}
+
+/* إعادة تعيين كلمة المرور */
+.reset-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border, #dbe1ec);
+}
+
+.reset-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--navy-600, #1b4079);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.reset-done {
+  margin-inline-start: 10px;
+  font-size: 13px;
+  color: #067647;
+}
+
+.reset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reset-row input {
+  flex: 1;
+  min-width: 140px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.reset-save {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--navy-700, #12305a);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reset-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reset-cancel {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text-muted, #667085);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.reset-error {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 13px;
 }
