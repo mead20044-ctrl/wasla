@@ -1,29 +1,40 @@
 <?php
+/**
+ * Database connection (PDO).
+ * Settings come from the .env file.
+ */
 
+require_once __DIR__ . '/env.php';
 
 class Database
 {
-    private $host = "localhost";
-    private $db_name = "wasla";
-    private $username = "root";
-    private $password = "";
     public $conn;
 
     public function connect()
     {
         $this->conn = null;
 
+        $host = env('DB_HOST', 'localhost');
+        $name = env('DB_NAME', 'wasla');
+        $user = env('DB_USER', 'root');
+        $pass = env('DB_PASS', '');
+
         try {
             $this->conn = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4",
-                $this->username,
-                $this->password
+                "mysql:host=$host;dbname=$name;charset=utf8mb4",
+                $user,
+                $pass
             );
 
-            // عشان الأخطاء تطلع واضحة وقت التطوير
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch (PDOException $e) {
-            echo "خطأ في الاتصال بقاعدة البيانات: " . $e->getMessage();
+            // log the real reason on the server, don't show it to the client
+            error_log("Database connection failed: " . $e->getMessage());
+
+            http_response_code(500);
+            header("Content-Type: application/json; charset=UTF-8");
+            echo json_encode(["message" => "تعذر الاتصال بقاعدة البيانات"]);
+            exit();
         }
 
         return $this->conn;

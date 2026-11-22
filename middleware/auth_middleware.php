@@ -1,12 +1,14 @@
 <?php
-
+/**
+ * ملف التحقق من التوكن (JWT Middleware)
+ * نستخدمه بأول أي API يحتاج المستخدم يكون مسجل دخول
+ */
 
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../config/env.php';
+
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
-
-
-define('JWT_SECRET_KEY', 'wasla_secret_key_2026_change_this_later');
 
 /**
  * دالة تتحقق من التوكن المرسل مع الطلب
@@ -14,6 +16,7 @@ define('JWT_SECRET_KEY', 'wasla_secret_key_2026_change_this_later');
  */
 function verifyToken()
 {
+    // أسماء الهيدرز ما تفرق بين الحروف الكبيرة والصغيرة
     $headers = array_change_key_case(getallheaders(), CASE_LOWER);
 
     if (!isset($headers['authorization'])) {
@@ -26,8 +29,10 @@ function verifyToken()
     $token = str_replace('Bearer ', '', $auth_header);
 
     try {
-        $decoded = JWT::decode($token, new Key(JWT_SECRET_KEY, 'HS256'));
+        $decoded = JWT::decode($token, new Key(jwtSecret(), 'HS256'));
+
         return $decoded->data;
+
     } catch (Exception $e) {
         http_response_code(401);
         echo json_encode(["message" => "التوكن غير صالح أو منتهي الصلاحية"]);
@@ -42,7 +47,7 @@ function verifyToken()
 function verifyRole($user, $allowed_roles)
 {
     if (!in_array($user->role, $allowed_roles)) {
-        http_response_code(403); // 403 = ممنوع (Forbidden)
+        http_response_code(403);
         echo json_encode(["message" => "ليس لديك صلاحية للقيام بهذا الإجراء"]);
         exit();
     }

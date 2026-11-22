@@ -1,12 +1,15 @@
 <?php
-
+/**
+ * API: تسجيل الدخول
+ * الطريقة: POST
+ * الرابط: /wasla/api/login.php
+ */
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: POST");
 header("Access-Control-Allow-Headers: Content-Type");
 
-// نجيب مكتبة JWT اللي حملناها بـ Composer
 require_once '../vendor/autoload.php';
 use Firebase\JWT\JWT;
 
@@ -36,27 +39,22 @@ $user = new User($db);
 $found_user = $user->findByEmail($data->email);
 
 // نتأكد إن المستخدم موجود، وإن كلمة المرور صحيحة
-// نستخدم password_verify() لأن كلمة المرور مخزنة مشفرة (ما نقدر نقارنها مباشرة)
 if (!$found_user || !password_verify($data->password, $found_user['password_hash'])) {
-    http_response_code(401); // 401 = غير مصرح
+    http_response_code(401);
     echo json_encode(["message" => "البريد الإلكتروني أو كلمة المرور غير صحيحة"]);
     exit();
 }
 
-// ========================================
-// مفتاح سري نستخدمه لتوقيع الـ Token
-// مهم جدًا: هذا المفتاح لازم يبقى سري ولا يتشارك مع أحد
-// ========================================
-$secret_key = "wasla_secret_key_2026_change_this_later";
+// المفتاح السري يجي من ملف .env
+$secret_key = jwtSecret();
 
-// نحدد وقت انتهاء صلاحية الـ Token (بعد 24 ساعة من الآن)
+// صلاحية التوكن: 24 ساعة
 $issued_at = time();
-$expiration_time = $issued_at + (60 * 60 * 24); // 24 ساعة
+$expiration_time = $issued_at + (60 * 60 * 24);
 
-// البيانات اللي بنحطها جوه الـ Token (Payload)
 $payload = [
-    "iat" => $issued_at,           // وقت الإصدار
-    "exp" => $expiration_time,     // وقت الانتهاء
+    "iat" => $issued_at,
+    "exp" => $expiration_time,
     "data" => [
         "id" => $found_user['id'],
         "full_name" => $found_user['full_name'],
@@ -65,10 +63,8 @@ $payload = [
     ]
 ];
 
-// ننشئ التوكن ونوقعه بالمفتاح السري
 $jwt = JWT::encode($payload, $secret_key, 'HS256');
 
-// نرجع التوكن + بيانات المستخدم الأساسية للواجهة
 http_response_code(200);
 echo json_encode([
     "message" => "تم تسجيل الدخول بنجاح",
