@@ -1,0 +1,265 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import AppHeader from '../components/AppHeader'
+import { apiGet, apiPost } from '../api'
+import { formatDate } from '../utils'
+import './StudentPage.css'
+
+const TABS = [
+  { key: 'assignments', label: 'الواجبات' },
+  { key: 'exams', label: 'الاختبارات' },
+  { key: 'announcements', label: 'الإعلانات' },
+  { key: 'teachers', label: 'المعلمون' },
+]
+
+// تاريخ اليوم بصيغة YYYY-MM-DD حسب توقيت الجهاز
+function todayString() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+export default function StudentPage({ user, onLogout }) {
+  const { id } = useParams()
+  const navigate = useNavigate()
+
+  const [data, setData] = useState(null)
+  const [tab, setTab] = useState('assignments')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [chatError, setChatError] = useState('')
+  const [startingId, setStartingId] = useState(null)
+
+  const today = todayString()
+
+  useEffect(() => {
+    let active = true
+
+    async function loadData() {
+      try {
+        const result = await apiGet(`student_overview.php?student_id=${id}`)
+
+        if (active) {
+          setData(result)
+          setError('')
+        }
+      } catch (err) {
+        if (active) setError(err.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadData()
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  // ولي الأمر يبدأ محادثة مع معلم بخصوص هذا الطالب
+  async function startChat(teacher) {
+    setChatError('')
+    setStartingId(teacher.id)
+
+    try {
+      const result = await apiPost('conversations.php', {
+        student_id: Number(id),
+        other_user_id: Number(teacher.id),
+      })
+
+      navigate(`/chats/${result.conversation.id}`)
+    } catch (err) {
+      setChatError(err.message)
+    } finally {
+      setStartingId(null)
+    }
+  }
+
+  function renderContent() {
+    if (tab === 'assignments') {
+      if (data.assignments.length === 0) {
+        return <p className="sp-empty">لا توجد واجبات حاليًا.</p>
+      }
+
+      return data.assignments.map((item) => (
+        <article className="sp-card" key={item.id}>
+          <div className="sp-card-top">
+            <h3>{item.title}</h3>
+            <span className="sp-chip">{item.subject_name}</span>
+          </div>
+
+          {item.description ? <p className="sp-text">{item.description}</p> : null}
+
+          <div className="sp-meta">
+            <span>
+              {item.due_date
+                ? `التسليم: ${formatDate(item.due_date)}`
+                : 'بدون موعد تسليم'}
+            </span>
+            {item.due_date && item.due_date < today ? (
+              <span className="sp-badge sp-badge-muted">انتهى الموعد</span>
+            ) : null}
+            <span>من: {item.created_by_name}</span>
+          </div>
+        </article>
+      ))
+    }
+
+    if (tab === 'exams') {
+      if (data.exams.length === 0) {
+        return <p className="sp-empty">لا توجد اختبارات حاليًا.</p>
+      }
+
+      return data.exams.map((item) => (
+        <article className="sp-card" key={item.id}>
+          <div className="sp-card-top">
+            <h3>{item.title}</h3>
+            <span className="sp-chip">{item.subject_name}</span>
+          </div>
+
+          {item.scope ? <p className="sp-text">{item.scope}</p> : null}
+
+          <div className="sp-meta">
+            <span>
+              {item.exam_date ? formatDate(item.exam_date) : 'الموعد غير محدد'}
+              {item.exam_time ? ` · ${item.exam_time.slice(0, 5)}` : ''}
+            </span>
+            {item.exam_date && item.exam_date < today ? (
+              <span className="sp-badge sp-badge-muted">انتهى</span>
+            ) : null}
+            <span>من: {item.created_by_name}</span>
+          </div>
+        </article>
+      ))
+    }
+
+    if (tab === 'announcements') {
+      if (data.announcements.length === 0) {
+        return <p className="sp-empty">لا توجد إعلانات حاليًا.</p>
+      }
+
+      return data.announcements.map((item) => (
+        <article className="sp-card" key={item.id}>
+          <div className="sp-card-top">
+            <h3>{item.title}</h3>
+            <div className="sp-tags">
+              {Number(item.is_urgent) === 1 ? (
+                <span className="sp-badge sp-badge-urgent">عاجل</span>
+              ) : null}
+              {item.subject_name ? (
+                <span className="sp-chip">{item.subject_name}</span>
+              ) : null}
+            </div>
+          </div>
+
+          {item.content ? <p className="sp-text">{item.content}</p> : null}
+
+          <div className="sp-meta">
+            <span>{formatDate(item.created_at)}</span>
+            <span>من: {item.created_by_name}</span>
+          </div>
+        </article>
+      ))
+    }
+
+    // المعلمون
+    if (data.teachers.length === 0) {
+      return <p className="sp-empty">لم يُسند أي معلم لهذا الفصل بعد.</p>
+    }
+
+    return (
+      <>
+        {chatError && (
+          <div className="sp-alert" role="alert">
+            {chatError}
+          </div>
+        )}
+
+        {data.teachers.map((teacher) => (
+          <article className="sp-card sp-teacher" key={teacher.id}>
+            <div className="sp-avatar">{teacher.full_name.charAt(0)}</div>
+
+            <div className="sp-teacher-info">
+              <h3>{teacher.full_name}</h3>
+              <p className="sp-text">{teacher.subjects}</p>
+            </div>
+
+            {user.role === 'parent' ? (
+              <button
+                type="button"
+                className="sp-chat-btn"
+                onClick={() => startChat(teacher)}
+                disabled={startingId === teacher.id}
+              >
+                {startingId === teacher.id ? '...' : 'مراسلة'}
+              </button>
+            ) : null}
+          </article>
+        ))}
+      </>
+    )
+  }
+
+  return (
+    <div className="sp-page">
+      <AppHeader onLogout={onLogout} />
+
+      <main className="sp-main">
+        <Link to="/" className="sp-back">
+          الرجوع للرئيسية
+        </Link>
+
+        {loading && <p className="sp-empty">جاري التحميل...</p>}
+
+        {error && (
+          <div className="sp-alert" role="alert">
+            {error}
+          </div>
+        )}
+
+        {data && (
+          <>
+            <header className="sp-head">
+              <div className="sp-head-avatar">
+                {data.student.full_name.charAt(0)}
+              </div>
+              <div>
+                <h1>{data.student.full_name}</h1>
+                <p className="sp-class">
+                  {data.student.class_name ? (
+                    <>
+                      الصف <bdi>{data.student.class_name}</bdi>
+                    </>
+                  ) : (
+                    'بدون فصل'
+                  )}
+                </p>
+              </div>
+            </header>
+
+            <div className="sp-tabs" role="tablist">
+              {TABS.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.key}
+                  className={tab === item.key ? 'sp-tab sp-tab-active' : 'sp-tab'}
+                  onClick={() => setTab(item.key)}
+                >
+                  {item.label}
+                  <span className="sp-count">{data[item.key].length}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="sp-list">{renderContent()}</div>
+          </>
+        )}
+      </main>
+    </div>
+  )
+}

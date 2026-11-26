@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { apiGet } from '../api'
 import { formatDate, formatTime } from '../utils'
@@ -86,21 +86,41 @@ export default function ParentHome({ user, onLogout }) {
             >
               <div className="children-list">
                 {students.map((student) => (
-                  <div className="child-card" key={student.id}>
-                    <div className="child-avatar">
-                      {student.full_name?.charAt(0)}
-                    </div>
-
-                    <div>
-                      <div className="child-name">
-                        {student.full_name}
+                  <Link
+                    to={`/students/${student.id}`}
+                    key={student.id}
+                    style={{
+                      display: 'block',
+                      color: 'inherit',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <div className="child-card">
+                      <div className="child-avatar">
+                        {student.full_name?.charAt(0)}
                       </div>
 
-                      <div className="child-class">
-                        الصف <bdi>{student.class_name}</bdi>
+                      <div>
+                        <div className="child-name">
+                          {student.full_name}
+                        </div>
+
+                        <div className="child-class">
+                          الصف <bdi>{student.class_name}</bdi>
+                        </div>
+
+                        <div
+                          style={{
+                            marginTop: 4,
+                            fontSize: 12,
+                            color: 'var(--navy-600, #1b4079)',
+                          }}
+                        >
+                          عرض التفاصيل
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </Section>

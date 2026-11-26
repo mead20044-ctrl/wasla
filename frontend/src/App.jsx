@@ -8,6 +8,7 @@ import AdminStudents from './pages/AdminStudents'
 import AdminTeaching from './pages/AdminTeaching'
 import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
+import StudentPage from './pages/StudentPage'
 import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
@@ -45,6 +46,10 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage user={user} onLogout={handleLogout} />} />
+      <Route
+        path="/students/:id"
+        element={<StudentPage user={user} onLogout={handleLogout} />}
+      />
       <Route path="/chats" element={<Chats user={user} onLogout={handleLogout} />} />
       <Route
         path="/chats/new"
