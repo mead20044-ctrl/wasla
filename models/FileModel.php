@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * نموذج الملفات (FileModel)
+ * يتعامل مع جدول Files بقاعدة البيانات
+ */
 
 class FileModel
 {
@@ -18,6 +21,11 @@ class FileModel
         $this->conn = $db;
     }
 
+    /**
+     * حفظ سجل ملف جديد
+     * file_name: الاسم الذي يظهر للمستخدم
+     * file_url: الاسم الداخلي للملف داخل uploads (ما نعرضه للمستخدمين)
+     */
     public function create()
     {
         $query = "INSERT INTO " . $this->table . "
@@ -39,9 +47,31 @@ class FileModel
         return false;
     }
 
+    /**
+     * جلب ملف واحد مع مدرسة فصله (نحتاجها لفحص الصلاحيات)
+     */
+    public function findById($id)
+    {
+        $query = "SELECT f.id, f.class_id, f.subject_id, f.uploaded_by,
+                         f.file_name, f.file_url, f.created_at, c.school_id
+                  FROM " . $this->table . " f
+                  JOIN Classes c ON c.id = f.class_id
+                  WHERE f.id = :id
+                  LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id);
+        $stmt->execute();
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * ملفات فصل معين (للإدارة والمعلم)
+     */
     public function getAllByClass($class_id)
     {
-        $query = "SELECT f.id, f.file_name, f.file_url, f.created_at,
+        $query = "SELECT f.id, f.file_name, f.created_at, f.uploaded_by,
                          s.name AS subject_name, u.full_name AS uploaded_by_name
                   FROM " . $this->table . " f
                   LEFT JOIN Subjects s ON s.id = f.subject_id
@@ -56,11 +86,14 @@ class FileModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * ملفات فصول أبناء ولي أمر معين
+     */
     public function getAllByParent($parent_id)
     {
-        $query = "SELECT DISTINCT f.id, f.file_name, f.file_url, f.created_at,
+        $query = "SELECT DISTINCT f.id, f.file_name, f.created_at,
                          s.name AS subject_name, u.full_name AS uploaded_by_name,
-                         st.full_name AS student_name
+                         st.id AS student_id, st.full_name AS student_name
                   FROM " . $this->table . " f
                   JOIN Students st ON st.class_id = f.class_id
                   JOIN StudentGuardians sg ON sg.student_id = st.id
@@ -74,5 +107,18 @@ class FileModel
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * حذف سجل ملف
+     */
+    public function delete($id)
+    {
+        $query = "DELETE FROM " . $this->table . " WHERE id = :id";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id);
+
+        return $stmt->execute();
     }
 }

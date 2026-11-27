@@ -11,6 +11,7 @@ function linkClass({ isActive }) {
 export default function AppHeader({ onLogout }) {
   const [unread, setUnread] = useState(0)
   const user = getUser()
+  const isStaff = user?.role === 'admin' || user?.role === 'teacher'
 
   useEffect(() => {
     let active = true
@@ -67,6 +68,12 @@ export default function AppHeader({ onLogout }) {
           {user?.role === 'admin' ? (
             <NavLink to="/admin/teaching" className={linkClass}>
               التدريس
+            </NavLink>
+          ) : null}
+
+          {isStaff ? (
+            <NavLink to="/files" className={linkClass}>
+              الملفات
             </NavLink>
           ) : null}
 

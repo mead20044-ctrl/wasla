@@ -1,7 +1,7 @@
 <?php
 /**
  * API: نظرة شاملة على طالب واحد
- * GET ?student_id=X → بيانات الطالب + معلمو فصله + إعلانات وواجبات واختبارات فصله
+ * GET ?student_id=X → بيانات الطالب + معلمو فصله + إعلانات وواجبات واختبارات وملفات فصله
  *   - ولي الأمر: لأبنائه فقط
  *   - المعلم: لطلاب فصوله المسندة له فقط
  *   - الإدارة: لأي طالب بمدرستها
@@ -92,6 +92,7 @@ $teachers = [];
 $announcements = [];
 $assignments = [];
 $exams = [];
+$files = [];
 
 if (!empty($student['class_id'])) {
     $class_id = $student['class_id'];
@@ -144,6 +145,19 @@ if (!empty($student['class_id'])) {
          ORDER BY e.exam_date ASC, e.created_at DESC",
         $class_id
     );
+
+    // نرجع اسم الملف فقط، والتحميل يمر بـ file_download.php بعد فحص الصلاحيات
+    $files = fetchAllForClass(
+        $db,
+        "SELECT f.id, f.file_name, f.created_at,
+                s.name AS subject_name, u.full_name AS uploaded_by_name
+         FROM Files f
+         LEFT JOIN Subjects s ON s.id = f.subject_id
+         JOIN Users u ON u.id = f.uploaded_by
+         WHERE f.class_id = :class_id
+         ORDER BY f.created_at DESC",
+        $class_id
+    );
 }
 
 http_response_code(200);
@@ -156,5 +170,6 @@ echo json_encode([
     "teachers" => $teachers,
     "announcements" => $announcements,
     "assignments" => $assignments,
-    "exams" => $exams
+    "exams" => $exams,
+    "files" => $files
 ]);

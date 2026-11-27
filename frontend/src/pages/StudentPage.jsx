@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { apiGet, apiPost } from '../api'
+import { downloadFile } from '../filesApi'
 import { formatDate } from '../utils'
 import './StudentPage.css'
 
@@ -9,6 +10,7 @@ const TABS = [
   { key: 'assignments', label: 'الواجبات' },
   { key: 'exams', label: 'الاختبارات' },
   { key: 'announcements', label: 'الإعلانات' },
+  { key: 'files', label: 'الملفات' },
   { key: 'teachers', label: 'المعلمون' },
 ]
 
@@ -21,6 +23,12 @@ function todayString() {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
+function getExtension(name) {
+  const index = name.lastIndexOf('.')
+
+  return index === -1 ? 'FILE' : name.slice(index + 1).toUpperCase()
+}
+
 export default function StudentPage({ user, onLogout }) {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -29,8 +37,9 @@ export default function StudentPage({ user, onLogout }) {
   const [tab, setTab] = useState('assignments')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [chatError, setChatError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [startingId, setStartingId] = useState(null)
+  const [downloadingId, setDownloadingId] = useState(null)
 
   const today = todayString()
 
@@ -59,9 +68,14 @@ export default function StudentPage({ user, onLogout }) {
     }
   }, [id])
 
+  function changeTab(key) {
+    setTab(key)
+    setActionError('')
+  }
+
   // ولي الأمر يبدأ محادثة مع معلم بخصوص هذا الطالب
   async function startChat(teacher) {
-    setChatError('')
+    setActionError('')
     setStartingId(teacher.id)
 
     try {
@@ -72,9 +86,22 @@ export default function StudentPage({ user, onLogout }) {
 
       navigate(`/chats/${result.conversation.id}`)
     } catch (err) {
-      setChatError(err.message)
+      setActionError(err.message)
     } finally {
       setStartingId(null)
+    }
+  }
+
+  async function handleDownload(item) {
+    setActionError('')
+    setDownloadingId(item.id)
+
+    try {
+      await downloadFile(item.id, item.file_name)
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -165,6 +192,49 @@ export default function StudentPage({ user, onLogout }) {
       ))
     }
 
+    if (tab === 'files') {
+      if (data.files.length === 0) {
+        return <p className="sp-empty">لا توجد ملفات حاليًا.</p>
+      }
+
+      return (
+        <>
+          {actionError && (
+            <div className="sp-alert" role="alert">
+              {actionError}
+            </div>
+          )}
+
+          {data.files.map((item) => (
+            <article className="sp-card sp-teacher" key={item.id}>
+              <div className="sp-avatar" style={{ fontSize: 12, borderRadius: 10 }}>
+                {getExtension(item.file_name)}
+              </div>
+
+              <div className="sp-teacher-info">
+                <h3 style={{ overflowWrap: 'anywhere' }}>
+                  <bdi>{item.file_name}</bdi>
+                </h3>
+                <p className="sp-text">
+                  {item.subject_name ?? 'عام'} · {item.uploaded_by_name} ·{' '}
+                  {formatDate(item.created_at)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="sp-chat-btn"
+                onClick={() => handleDownload(item)}
+                disabled={downloadingId === item.id}
+              >
+                {downloadingId === item.id ? '...' : 'تحميل'}
+              </button>
+            </article>
+          ))}
+        </>
+      )
+    }
+
     // المعلمون
     if (data.teachers.length === 0) {
       return <p className="sp-empty">لم يُسند أي معلم لهذا الفصل بعد.</p>
@@ -172,9 +242,9 @@ export default function StudentPage({ user, onLogout }) {
 
     return (
       <>
-        {chatError && (
+        {actionError && (
           <div className="sp-alert" role="alert">
-            {chatError}
+            {actionError}
           </div>
         )}
 
@@ -248,7 +318,7 @@ export default function StudentPage({ user, onLogout }) {
                   role="tab"
                   aria-selected={tab === item.key}
                   className={tab === item.key ? 'sp-tab sp-tab-active' : 'sp-tab'}
-                  onClick={() => setTab(item.key)}
+                  onClick={() => changeTab(item.key)}
                 >
                   {item.label}
                   <span className="sp-count">{data[item.key].length}</span>

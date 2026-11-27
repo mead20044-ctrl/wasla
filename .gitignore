@@ -1,4 +1,5 @@
 /vendor/
 /uploads/*
 !/uploads/.gitkeep
+!/uploads/.htaccess
 .env

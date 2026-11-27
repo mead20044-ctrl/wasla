@@ -9,6 +9,7 @@ import AdminTeaching from './pages/AdminTeaching'
 import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
 import StudentPage from './pages/StudentPage'
+import FilesPage from './pages/FilesPage'
 import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
@@ -42,6 +43,7 @@ function App() {
   }
 
   const HomePage = HOME_BY_ROLE[user.role] ?? Home
+  const isStaff = user.role === 'admin' || user.role === 'teacher'
 
   return (
     <Routes>
@@ -67,6 +69,12 @@ function App() {
         path="/account"
         element={<Account user={user} onLogout={handleLogout} />}
       />
+      {isStaff ? (
+        <Route
+          path="/files"
+          element={<FilesPage user={user} onLogout={handleLogout} />}
+        />
+      ) : null}
       {user.role === 'admin' ? (
         <Route
           path="/admin/users"
