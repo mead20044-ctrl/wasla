@@ -1,0 +1,60 @@
+/* تعديلات الجوال العامة.
+   يُستورد آخر ملف بـ App.jsx عشان تتغلب على تنسيقات الصفحات على الشاشات الصغيرة. */
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+@media (max-width: 760px) {
+  /* الشريط العلوي: صفين. الشعار والخروج بالأول، والروابط بالثاني وتتمرر أفقيًا */
+  .app-header {
+    height: auto;
+  }
+
+  .app-header-inner {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 6px;
+    padding-top: 10px;
+    padding-bottom: 6px;
+  }
+
+  .app-brand {
+    order: 1;
+  }
+
+  .app-logout {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  .app-nav {
+    order: 3;
+    flex: 0 0 100%;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* حقول الإدخال بحجم 16 بكسل، وإلا iPhone يكبّر الصفحة تلقائيًا عند الضغط عليها */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

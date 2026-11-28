@@ -16,6 +16,7 @@ import Conversation from './pages/Conversation'
 import Notifications from './pages/Notifications'
 import Account from './pages/Account'
 import { getUser, clearSession } from './api'
+import './mobile.css'
 
 const HOME_BY_ROLE = {
   admin: AdminHome,
