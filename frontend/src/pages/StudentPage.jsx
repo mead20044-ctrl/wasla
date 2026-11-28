@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
+import SubjectBadge from '../components/SubjectBadge'
 import { apiGet, apiPost } from '../api'
 import { downloadFile } from '../filesApi'
 import { formatDate } from '../utils'
@@ -115,7 +116,7 @@ export default function StudentPage({ user, onLogout }) {
         <article className="sp-card" key={item.id}>
           <div className="sp-card-top">
             <h3>{item.title}</h3>
-            <span className="sp-chip">{item.subject_name}</span>
+            <SubjectBadge name={item.subject_name} />
           </div>
 
           {item.description ? <p className="sp-text">{item.description}</p> : null}
@@ -144,7 +145,7 @@ export default function StudentPage({ user, onLogout }) {
         <article className="sp-card" key={item.id}>
           <div className="sp-card-top">
             <h3>{item.title}</h3>
-            <span className="sp-chip">{item.subject_name}</span>
+            <SubjectBadge name={item.subject_name} />
           </div>
 
           {item.scope ? <p className="sp-text">{item.scope}</p> : null}
@@ -176,9 +177,7 @@ export default function StudentPage({ user, onLogout }) {
               {Number(item.is_urgent) === 1 ? (
                 <span className="sp-badge sp-badge-urgent">عاجل</span>
               ) : null}
-              {item.subject_name ? (
-                <span className="sp-chip">{item.subject_name}</span>
-              ) : null}
+              <SubjectBadge name={item.subject_name} />
             </div>
           </div>
 
@@ -215,10 +214,12 @@ export default function StudentPage({ user, onLogout }) {
                 <h3 style={{ overflowWrap: 'anywhere' }}>
                   <bdi>{item.file_name}</bdi>
                 </h3>
-                <p className="sp-text">
-                  {item.subject_name ?? 'عام'} · {item.uploaded_by_name} ·{' '}
-                  {formatDate(item.created_at)}
-                </p>
+
+                <div className="sp-meta" style={{ marginTop: 6 }}>
+                  <SubjectBadge name={item.subject_name} />
+                  <span>{item.uploaded_by_name}</span>
+                  <span>{formatDate(item.created_at)}</span>
+                </div>
               </div>
 
               <button
