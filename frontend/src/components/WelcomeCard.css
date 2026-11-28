@@ -1,0 +1,55 @@
+.welcome-card {
+  margin: 0 0 24px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--border, #dbe1ec);
+  border-inline-start: 4px solid var(--navy-700, #12305a);
+  border-radius: 14px;
+}
+
+.welcome-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.welcome-intro {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--text-muted, #667085);
+}
+
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #344054;
+}
+
+.welcome-steps strong {
+  color: var(--navy-700, #12305a);
+}
+
+.welcome-btn {
+  height: 40px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--navy-700, #12305a);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}

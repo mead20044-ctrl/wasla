@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
+import WelcomeCard from '../components/WelcomeCard'
 import { apiGet } from '../api'
 import { formatDate, formatTime } from '../utils'
 import './ParentHome.css'
@@ -66,6 +67,8 @@ export default function ParentHome({ user, onLogout }) {
         <p className="parent-sub">
           هنا تتابع أبناءك ومستجدات المدرسة
         </p>
+
+        <WelcomeCard userId={user.id} />
 
         {loading && (
           <p className="parent-status">جاري التحميل...</p>
