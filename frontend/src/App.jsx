@@ -10,6 +10,7 @@ import ParentHome from './pages/ParentHome'
 import TeacherHome from './pages/TeacherHome'
 import StudentPage from './pages/StudentPage'
 import FilesPage from './pages/FilesPage'
+import AnnouncementsPage from './pages/AnnouncementsPage'
 import Chats from './pages/Chats'
 import NewChat from './pages/NewChat'
 import Conversation from './pages/Conversation'
@@ -74,6 +75,12 @@ function App() {
         <Route
           path="/files"
           element={<FilesPage user={user} onLogout={handleLogout} />}
+        />
+      ) : null}
+      {isStaff ? (
+        <Route
+          path="/announcements"
+          element={<AnnouncementsPage user={user} onLogout={handleLogout} />}
         />
       ) : null}
       {user.role === 'admin' ? (

@@ -72,6 +72,12 @@ export default function AppHeader({ onLogout }) {
           ) : null}
 
           {isStaff ? (
+            <NavLink to="/announcements" className={linkClass}>
+              الإعلانات
+            </NavLink>
+          ) : null}
+
+          {isStaff ? (
             <NavLink to="/files" className={linkClass}>
               الملفات
             </NavLink>

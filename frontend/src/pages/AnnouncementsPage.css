@@ -1,0 +1,217 @@
+.ann-page {
+  min-height: 100vh;
+}
+
+.ann-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+.ann-main h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.ann-sub {
+  margin: 0 0 22px;
+  font-size: 15px;
+  color: var(--text-muted, #667085);
+}
+
+.ann-status {
+  color: var(--text-muted, #667085);
+}
+
+.ann-alert {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.ann-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 14px;
+}
+
+.ann-select {
+  flex: 1;
+  min-width: 180px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 12px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.ann-select:focus {
+  outline: none;
+  border-color: var(--navy-600, #1b4079);
+  box-shadow: 0 0 0 4px rgba(27, 64, 121, 0.12);
+}
+
+.ann-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ann-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.ann-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ann-card {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 14px;
+}
+
+.ann-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ann-card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.ann-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ann-badge-urgent {
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ann-text {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #344054;
+}
+
+.ann-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-muted, #667085);
+}
+
+/* من اطلع */
+.ann-reads {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border, #dbe1ec);
+}
+
+.ann-reads-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--navy-700, #12305a);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--navy-700, #12305a);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ann-progress-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.ann-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--bg, #f5f7fb);
+}
+
+.ann-bar-fill {
+  height: 100%;
+  background: #12b76a;
+}
+
+.ann-parents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ann-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #dbe1ec);
+  border-radius: 10px;
+}
+
+.ann-parent-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy-900, #0b1f3a);
+}
+
+.ann-parent-students {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted, #667085);
+}
+
+.ann-state-read {
+  font-size: 13px;
+  font-weight: 700;
+  color: #067647;
+  text-align: end;
+}
+
+.ann-state-unread {
+  font-size: 13px;
+  font-weight: 700;
+  color: #b42318;
+}

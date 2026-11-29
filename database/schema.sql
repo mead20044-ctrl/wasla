@@ -84,6 +84,17 @@ CREATE TABLE IF NOT EXISTS Announcements (
     FOREIGN KEY (created_by) REFERENCES Users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Which parent acknowledged which announcement ("تم الاطلاع")
+CREATE TABLE IF NOT EXISTS AnnouncementReads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    announcement_id INT NOT NULL,
+    parent_id INT NOT NULL,
+    read_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (announcement_id) REFERENCES Announcements(id) ON DELETE CASCADE,
+    FOREIGN KEY (parent_id) REFERENCES Users(id) ON DELETE CASCADE,
+    UNIQUE KEY uniq_announcement_parent (announcement_id, parent_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS Assignments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     class_id INT NOT NULL,
