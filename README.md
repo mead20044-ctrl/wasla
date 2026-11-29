@@ -14,13 +14,16 @@ A parent with more than one child can end up in many school WhatsApp groups. Hom
 - One account for all their children
 - Father and mother each have their own login and see the same updates
 - A page per child with tabs: homework, exams, announcements, files and teachers
-- Notifications with an unread counter
+- Notifications with an unread counter (new homework, exams, announcements, files and messages)
+- "Seen" button on urgent announcements, so the school knows who has read them
 - Private chat with teachers and the school about a specific student
 - Download files shared by teachers
+- A short welcome guide on first login
 
 **Teachers**
 - Publish announcements, homework and exams
 - Upload files for their classes
+- See which parents have read each urgent announcement, and who hasn't yet
 - Can only publish to the classes and subjects assigned to them (enforced on the server)
 - Chat with the parents of their students
 
@@ -29,6 +32,8 @@ A parent with more than one child can end up in many school WhatsApp groups. Hom
 - Link students to their guardians
 - Assign teachers to classes and subjects
 - Reset user passwords
+
+All pages are responsive and work on phones.
 
 ## Tech stack
 
@@ -127,13 +132,12 @@ frontend/     React app (pages, components, API helper)
 - File uploads: extension whitelist, real content-type check, random stored names, and the uploads folder is blocked from direct access (downloads go through a permission-checked endpoint)
 - Secrets live in `.env`, which is not committed
 
-Known limitations: no rate limiting, tokens are kept in `localStorage`, tokens stay valid until they expire even after a password change, and there are no automated tests yet.
+Known limitations: no rate limiting, tokens are kept in `localStorage`, tokens stay valid until they expire even after a password change, notifications are polled every 20 seconds (no push yet), and there are no automated tests yet.
 
 ## Roadmap
 
-- Mobile-friendly layout
 - Hosted demo with demo logins
-- Read receipts for urgent announcements
+- Rate limiting on login
 - Push notifications and a mobile app
 - Automated tests
 
