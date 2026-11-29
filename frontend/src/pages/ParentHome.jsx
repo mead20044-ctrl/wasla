@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import WelcomeCard from '../components/WelcomeCard'
+import AckButton from '../components/AckButton'
 import { apiGet } from '../api'
 import { formatDate, formatTime } from '../utils'
 import './ParentHome.css'
@@ -25,6 +26,7 @@ export default function ParentHome({ user, onLogout }) {
   const [exams, setExams] = useState([])
   const [assignments, setAssignments] = useState([])
   const [announcements, setAnnouncements] = useState([])
+  const [readIds, setReadIds] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -36,17 +38,21 @@ export default function ParentHome({ user, onLogout }) {
           examsData,
           assignmentsData,
           announcementsData,
+          readsData,
         ] = await Promise.all([
           apiGet('students.php'),
           apiGet('exams.php'),
           apiGet('assignments.php'),
           apiGet('announcements.php'),
+          // حالة «تم الاطلاع» إضافية: لو فشلت نكمل بدونها
+          apiGet('announcement_reads.php').catch(() => ({ read_ids: [] })),
         ])
 
         setStudents(studentsData.students ?? [])
         setExams(examsData.exams ?? [])
         setAssignments(assignmentsData.assignments ?? [])
         setAnnouncements(announcementsData.announcements ?? [])
+        setReadIds(readsData.read_ids ?? [])
       } catch (err) {
         setError(err.message)
       } finally {
@@ -56,6 +62,12 @@ export default function ParentHome({ user, onLogout }) {
 
     loadData()
   }, [])
+
+  function markAcknowledged(announcementId) {
+    setReadIds((current) =>
+      current.includes(announcementId) ? current : [...current, announcementId],
+    )
+  }
 
   return (
     <div className="parent-page">
@@ -219,7 +231,7 @@ export default function ParentHome({ user, onLogout }) {
                     <div className="item-title">
                       {item.title}
 
-                      {item.is_urgent ? (
+                      {Number(item.is_urgent) === 1 ? (
                         <span className="badge-urgent">
                           عاجل
                         </span>
@@ -234,6 +246,16 @@ export default function ParentHome({ user, onLogout }) {
                     {item.content ? (
                       <div className="item-note">
                         {item.content}
+                      </div>
+                    ) : null}
+
+                    {Number(item.is_urgent) === 1 ? (
+                      <div style={{ marginTop: 10 }}>
+                        <AckButton
+                          announcementId={item.id}
+                          acknowledged={readIds.includes(Number(item.id))}
+                          onAcknowledged={markAcknowledged}
+                        />
                       </div>
                     ) : null}
                   </div>

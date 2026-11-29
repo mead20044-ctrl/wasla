@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import SubjectBadge from '../components/SubjectBadge'
+import AckButton from '../components/AckButton'
 import { apiGet, apiPost } from '../api'
 import { downloadFile } from '../filesApi'
 import { formatDate } from '../utils'
@@ -35,6 +36,7 @@ export default function StudentPage({ user, onLogout }) {
   const navigate = useNavigate()
 
   const [data, setData] = useState(null)
+  const [readIds, setReadIds] = useState([])
   const [tab, setTab] = useState('assignments')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -43,16 +45,24 @@ export default function StudentPage({ user, onLogout }) {
   const [downloadingId, setDownloadingId] = useState(null)
 
   const today = todayString()
+  const isParent = user.role === 'parent'
 
   useEffect(() => {
     let active = true
 
     async function loadData() {
       try {
-        const result = await apiGet(`student_overview.php?student_id=${id}`)
+        const [result, readsData] = await Promise.all([
+          apiGet(`student_overview.php?student_id=${id}`),
+          // حالة «تم الاطلاع» لولي الأمر فقط، ولو فشلت نكمل بدونها
+          isParent
+            ? apiGet('announcement_reads.php').catch(() => ({ read_ids: [] }))
+            : Promise.resolve({ read_ids: [] }),
+        ])
 
         if (active) {
           setData(result)
+          setReadIds(readsData.read_ids ?? [])
           setError('')
         }
       } catch (err) {
@@ -67,11 +77,17 @@ export default function StudentPage({ user, onLogout }) {
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, isParent])
 
   function changeTab(key) {
     setTab(key)
     setActionError('')
+  }
+
+  function markAcknowledged(announcementId) {
+    setReadIds((current) =>
+      current.includes(announcementId) ? current : [...current, announcementId],
+    )
   }
 
   // ولي الأمر يبدأ محادثة مع معلم بخصوص هذا الطالب
@@ -187,6 +203,16 @@ export default function StudentPage({ user, onLogout }) {
             <span>{formatDate(item.created_at)}</span>
             <span>من: {item.created_by_name}</span>
           </div>
+
+          {isParent && Number(item.is_urgent) === 1 ? (
+            <div style={{ marginTop: 12 }}>
+              <AckButton
+                announcementId={item.id}
+                acknowledged={readIds.includes(Number(item.id))}
+                onAcknowledged={markAcknowledged}
+              />
+            </div>
+          ) : null}
         </article>
       ))
     }
@@ -258,7 +284,7 @@ export default function StudentPage({ user, onLogout }) {
               <p className="sp-text">{teacher.subjects}</p>
             </div>
 
-            {user.role === 'parent' ? (
+            {isParent ? (
               <button
                 type="button"
                 className="sp-chat-btn"
