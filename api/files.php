@@ -3,6 +3,7 @@
  * API: الملفات
  * POST   → رفع ملف (الإدارة أو المعلم، والمعلم لفصوله ومواده فقط)
  *          multipart/form-data: file, class_id, subject_id (اختياري)
+ *          بعد الرفع يوصل إشعار لأولياء أمور الفصل
  * GET    → عرض الملفات
  *          - parent: ملفات فصول أبنائه
  *          - admin/teacher: ?class_id=X (والمعلم لفصوله فقط)
@@ -18,6 +19,7 @@ header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
 require_once '../config/database.php';
 require_once '../models/FileModel.php';
+require_once '../models/Notification.php';
 require_once '../middleware/auth_middleware.php';
 require_once '../middleware/permissions.php';
 
@@ -162,6 +164,14 @@ if ($method === 'POST') {
     $fileModel->file_url = $stored_name;
 
     if ($fileModel->create()) {
+        // إشعار لأولياء أمور الفصل. لو فشل ما نفشّل الرفع نفسه
+        try {
+            $notification = new Notification($db);
+            $notification->notifyClassParents($class_id, 'file', $fileModel->id);
+        } catch (Throwable $e) {
+            error_log("File notification failed: " . $e->getMessage());
+        }
+
         http_response_code(201);
         echo json_encode([
             "message" => "تم رفع الملف بنجاح",

@@ -120,7 +120,7 @@ export default function Notifications({ onLogout }) {
                   <span className="notif-text">
                     {item.content_type === 'message'
                       ? `من ${item.title ?? ''}`
-                      : item.title}
+                      : (item.title ?? 'تم حذف هذا المحتوى')}
                   </span>
                   <span className="notif-time">
                     {formatDate(item.created_at)} · {formatMessageTime(item.created_at)}
